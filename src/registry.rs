@@ -72,6 +72,7 @@ impl Registry {
             "opencode".into(),
             crate::providers::opencode::advertised_models(),
         );
+        models.insert("aigw".into(), crate::providers::aigw::advertised_models());
 
         let mut handlers = BTreeMap::new();
         for (name, entries) in &models {
@@ -81,6 +82,7 @@ impl Registry {
                 "cursor" => Arc::new(crate::providers::cursor::CursorProvider::new()),
                 "grok" => Arc::new(crate::providers::grok::GrokProvider::new()),
                 "opencode" => Arc::new(crate::providers::opencode::OpenCodeProvider::new()),
+                "aigw" => Arc::new(crate::providers::aigw::AigwProvider::new()),
                 _ => Arc::new(PlaceholderProvider::new(name, entries.clone())),
             };
             handlers.insert(name.clone(), handler);
