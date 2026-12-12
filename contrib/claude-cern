@@ -7,7 +7,12 @@
 # - macOS sandbox (cern-sandbox.sb): the home folder is closed except the
 #   current folder and ~/.claude-cern. Network stays open.
 # - /model offers CERN models only; background tasks use gpt-oss-20b, also CERN.
-# Arguments are passed to claude.
+#
+# More folders:
+#   --add-dir DIR    open DIR for reading and writing (also Claude Code's own flag)
+#   --read-dir DIR   open DIR for reading only
+#   CLAUDE_CERN_DIRS / CLAUDE_CERN_READ_DIRS   the same, colon-separated, always applied
+# Other arguments are passed to claude.
 set -euo pipefail
 
 here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
@@ -15,10 +20,59 @@ workdir="$(pwd -P)"
 config="${CLAUDE_CERN_CONFIG:-$HOME/.claude-cern}"
 claude_bin="$(readlink -f "$(command -v claude)")"
 
-if [ "$workdir" = "$HOME" ] || [ "$workdir" = "/" ]; then
-    echo "claude-cern: run it inside a project folder, not $workdir" >&2
-    exit 1
-fi
+die() { echo "claude-cern: $*" >&2; exit 1; }
+
+# Absolute physical path of an existing folder that is neither HOME nor /.
+resolve_dir() {
+    local dir
+    [ -d "$1" ] || die "not a folder: $1"
+    dir="$(cd "$1" && pwd -P)"
+    [ "$dir" != "$HOME" ] && [ "$dir" != "/" ] || die "refusing to open $dir"
+    printf '%s' "$dir"
+}
+
+# A path as an SBPL string literal.
+sb_string() {
+    local s="${1//\\/\\\\}"
+    printf '"%s"' "${s//\"/\\\"}"
+}
+
+[ "$workdir" != "$HOME" ] && [ "$workdir" != "/" ] \
+    || die "run it inside a project folder, not $workdir"
+
+rw_dirs=()
+ro_dirs=()
+claude_args=()
+
+add_list() { # add_list rw|ro "a:b:c"
+    local IFS=':' entry
+    for entry in $2; do
+        [ -n "$entry" ] || continue
+        if [ "$1" = rw ]; then rw_dirs+=("$(resolve_dir "$entry")"); else ro_dirs+=("$(resolve_dir "$entry")"); fi
+    done
+}
+add_list rw "${CLAUDE_CERN_DIRS:-}"
+add_list ro "${CLAUDE_CERN_READ_DIRS:-}"
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --add-dir)  [ $# -ge 2 ] || die "--add-dir needs a folder"; rw_dirs+=("$(resolve_dir "$2")"); shift 2 ;;
+        --add-dir=*) rw_dirs+=("$(resolve_dir "${1#*=}")"); shift ;;
+        --read-dir) [ $# -ge 2 ] || die "--read-dir needs a folder"; ro_dirs+=("$(resolve_dir "$2")"); shift 2 ;;
+        --read-dir=*) ro_dirs+=("$(resolve_dir "${1#*=}")"); shift ;;
+        *) claude_args+=("$1"); shift ;;
+    esac
+done
+
+profile="$(cat "$here/cern-sandbox.sb")"
+for dir in ${rw_dirs[@]+"${rw_dirs[@]}"}; do
+    profile+=$'\n'"(allow file-read* file-write* (subpath $(sb_string "$dir")))"
+    claude_args+=(--add-dir "$dir")
+done
+for dir in ${ro_dirs[@]+"${ro_dirs[@]}"}; do
+    profile+=$'\n'"(allow file-read* (subpath $(sb_string "$dir")))"
+    claude_args+=(--add-dir "$dir")
+done
 
 mkdir -p "$config"
 # The settings file is owned by this repo; refresh it on every start.
@@ -33,9 +87,9 @@ export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 export DISABLE_AUTOUPDATER=1
 
 exec sandbox-exec \
-    -f "$here/cern-sandbox.sb" \
+    -p "$profile" \
     -D HOME="$HOME" \
     -D WORKDIR="$workdir" \
     -D CONFIG="$config" \
     -D CLAUDE_BIN="$claude_bin" \
-    "$claude_bin" "$@"
+    "$claude_bin" ${claude_args[@]+"${claude_args[@]}"}

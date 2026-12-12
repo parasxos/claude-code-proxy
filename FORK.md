@@ -78,7 +78,17 @@ Code on CERN models only, contained to the folder it is started in:
 - `/model` lists CERN models only (`replaceBuiltInOptions`); background tasks
   use `aigw/gpt-oss-20b`, so no request leaves for OpenAI or Anthropic.
 
-It refuses to start in `$HOME` or `/`. SSH keys are closed, so `git push`
+More folders, each closed by default:
+
+```sh
+claude-cern --add-dir ../other-repo        # read and write
+claude-cern --read-dir ~/code/reference    # read only
+export CLAUDE_CERN_DIRS=/path/a:/path/b    # always read and write
+export CLAUDE_CERN_READ_DIRS=/path/c       # always read only
+```
+
+Each folder is opened in the sandbox and passed to Claude Code as
+`--add-dir`. It refuses to start in, or open, `$HOME` or `/`. SSH keys are closed, so `git push`
 from inside a session fails; push from a normal shell.
 
 ## Keeping up with upstream
