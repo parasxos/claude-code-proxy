@@ -60,9 +60,43 @@ while [ $# -gt 0 ]; do
         --add-dir=*) rw_dirs+=("$(resolve_dir "${1#*=}")"); shift ;;
         --read-dir) [ $# -ge 2 ] || die "--read-dir needs a folder"; ro_dirs+=("$(resolve_dir "$2")"); shift 2 ;;
         --read-dir=*) ro_dirs+=("$(resolve_dir "${1#*=}")"); shift ;;
+        -h|--help) show_help=1; shift ;;
         *) claude_args+=("$1"); shift ;;
     esac
 done
+
+if [ -n "${show_help:-}" ]; then
+    cat <<EOF
+claude --cern (claude-cern): Claude Code on CERN AI Gateway models, sandboxed.
+
+Usage: claude --cern [--add-dir DIR]... [--read-dir DIR]... [claude options]
+  --add-dir DIR    also open DIR for reading and writing
+  --read-dir DIR   also open DIR for reading only
+  CLAUDE_CERN_DIRS, CLAUDE_CERN_READ_DIRS   the same, colon-separated
+  Options for Claude Code itself: claude --help
+
+Sandbox for this command, started in $workdir:
+  read and write:
+    $workdir
+EOF
+    for dir in ${rw_dirs[@]+"${rw_dirs[@]}"}; do echo "    $dir"; done
+    echo "    $config  (this mode's Claude Code config)"
+    if [ ${#ro_dirs[@]} -gt 0 ]; then
+        echo "  read only:"
+        for dir in "${ro_dirs[@]}"; do echo "    $dir"; done
+    fi
+    cat <<EOF
+  also readable: $claude_bin, $HOME/.local/share/claude, $HOME/.gitconfig
+  closed: everything else under $HOME (no reads, listings or writes)
+  open: paths outside $HOME (/opt/homebrew, /tmp, ...) and the network
+
+Models: CERN GLM 5.3 Flash (default), Qwen 3.8 Flash, Qwen 3.8 27B, Gemma 4 12B
+through claude-code-proxy at ${CCP_URL:-http://127.0.0.1:18765}. Off-site the
+gateway is reached through the CERN SOCKS tunnel (socks status).
+No personal CLAUDE.md, memory, MCP servers, hooks or claude.ai connectors.
+EOF
+    exit 0
+fi
 
 profile="$(cat "$here/cern-sandbox.sb")"
 for dir in ${rw_dirs[@]+"${rw_dirs[@]}"}; do

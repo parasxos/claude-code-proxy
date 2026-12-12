@@ -1,0 +1,19 @@
+{
+  "model": "gpt-6.3-astra",
+  "modelPicker": {
+    "options": [
+      {
+        "model": "gpt-6.3-astra",
+        "label": "Astra 6.3",
+        "description": "Codex · OpenAI's newest Astra",
+        "behavesAs": "claude-sonnet-4-6"
+      },
+      {
+        "model": "gpt-6.2-astra",
+        "label": "Astra 6.2",
+        "description": "Codex · previous Astra",
+        "behavesAs": "claude-sonnet-4-6"
+      }
+    ]
+  }
+}

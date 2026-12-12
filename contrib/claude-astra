@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Start Claude Code through claude-code-proxy with this fork's /model picker.
+# Claude Code with the usual ~/.claude setup on OpenAI Astra models through
+# claude-code-proxy: Astra 6.3 at max effort by default, Astra only in /model.
 # Any argument is passed to claude. Override the defaults with the variables below.
 set -euo pipefail
 
@@ -9,7 +10,8 @@ export ANTHROPIC_BASE_URL="${CCP_URL:-http://127.0.0.1:18765}"
 # No token: Claude Code keeps the claude.ai login, so connectors stay on. The
 # proxy uses its own upstream credentials and ignores the login token.
 unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
-export ANTHROPIC_MODEL="${ANTHROPIC_MODEL:-gpt-6.3-astra}"
+unset ANTHROPIC_MODEL
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="${ANTHROPIC_DEFAULT_HAIKU_MODEL:-gpt-6-luna}"
 
-exec claude --settings "$here/model-picker.json" "$@"
+# Max effort for the session; a later --effort in "$@" or /effort still changes it.
+exec claude --settings "$here/astra-settings.json" --effort max "$@"

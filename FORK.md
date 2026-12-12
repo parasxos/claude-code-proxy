@@ -35,30 +35,40 @@ Models (bare or `aigw/` prefixed): `glm-5.3-flash-int4`,
 `qwen3.8-flash-next-int4`, `qwen3.8-27b-fp16`, `gemma-4-12b-it-qat-w4a16-ct`,
 `gpt-oss-20b`, `hf-qwen3-32b-awq`. The code lives in `src/providers/aigw/`.
 
-## Launcher and /model picker
+## Launchers
 
-`contrib/claude-proxy` starts Claude Code through the proxy (default
-`http://127.0.0.1:18765`, model `gpt-6.3-astra`, background model
-`gpt-6-luna`) with `contrib/model-picker.json`, which adds Astra and the
-CERN models to `/model`. In the picker, `s` switches for the session only and
-Enter saves the pick as the default.
+Three ways to start Claude Code, chosen by a `claude` shell function in
+dotfiles (`scripts/aliases.sh`):
 
-Local install, so a rebuild updates both in place:
+| Command | Launcher | Models | Setup |
+|---|---|---|---|
+| `claude` | Claude Code itself | Anthropic | `~/.claude`, everything |
+| `claude --astra` | `contrib/claude-astra` | Astra 6.3 (max effort), 6.2 | `~/.claude`, everything |
+| `claude --cern` | `contrib/claude-cern` | CERN gateway only | sandboxed, see below; `-h` lists the sandbox |
+
+All three run with bypass permissions. `--astra` and `--cern` need
+`claude-code-proxy serve` running. Local install, so a rebuild updates them in
+place:
 
 ```sh
 ln -sfn "$PWD/target/release/claude-code-proxy" ~/.local/bin/claude-code-proxy
-ln -sfn "$PWD/contrib/claude-proxy" ~/.local/bin/claude-proxy
+ln -sfn "$PWD/contrib/claude-astra" ~/.local/bin/claude-astra
+ln -sfn "$PWD/contrib/claude-cern" ~/.local/bin/claude-cern
 ```
 
 Claude Code does not know these models and would assume a 1M-token context.
-Each picker row sets `behavesAs: claude-sonnet-4-6`, which gives a 200k window
-and silences the warning. The launcher sets no token, so Claude Code keeps the
-claude.ai login and its connectors; the token only reaches the local proxy,
-which uses its own upstream credentials. For Qwen 3.8 27B or Gemma (131k),
-start with
-`CLAUDE_CODE_AUTO_COMPACT_WINDOW=110000 claude-proxy`. gpt-oss-20b (32k) and
-hf-qwen3-32b-awq (16k) are too small for Claude Code's prompt and are left out
-of the picker.
+Each `/model` row sets `behavesAs: claude-sonnet-4-6` (200k window, no
+warning); `modelSettings.autoCompactWindow` lowers it to 110k for the two 131k
+CERN models. `effortLevel` in a `--settings` file is ignored, so `claude-astra`
+passes `--effort max`. Codex's `ultra` effort is not accepted through the
+Responses API (only none to max), so max is the ceiling.
+
+`claude-astra` sets no token, so Claude Code keeps the claude.ai login and its
+connectors; the token only reaches the local proxy, which uses its own
+upstream credentials. In its `/model`, Enter saves the pick into
+`~/.claude/settings.json`, the default of plain `claude` too; use `s` for the
+session only. gpt-oss-20b (32k) and hf-qwen3-32b-awq (16k) are too small for
+Claude Code's prompt and are left out of the pickers.
 
 ## Contained sessions on CERN models: `claude-cern`
 

@@ -22,15 +22,23 @@
       {
         "model": "aigw/qwen3.8-27b-fp16",
         "label": "CERN Qwen 3.8 27B",
-        "description": "dense, 131k context, start with CLAUDE_CODE_AUTO_COMPACT_WINDOW=110000",
+        "description": "dense, 131k context",
         "behavesAs": "claude-sonnet-4-6"
       },
       {
         "model": "aigw/gemma-4-12b-it-qat-w4a16-ct",
         "label": "CERN Gemma 4 12B",
-        "description": "small, 131k context, start with CLAUDE_CODE_AUTO_COMPACT_WINDOW=110000",
+        "description": "small, 131k context",
         "behavesAs": "claude-sonnet-4-6"
       }
     ]
+  },
+  "modelSettings": {
+    "aigw/qwen3.8-27b-fp16": {
+      "autoCompactWindow": 110000
+    },
+    "aigw/gemma-4-12b-it-qat-w4a16-ct": {
+      "autoCompactWindow": 110000
+    }
   }
 }
