@@ -6,8 +6,9 @@ set -euo pipefail
 here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 
 export ANTHROPIC_BASE_URL="${CCP_URL:-http://127.0.0.1:18765}"
-export ANTHROPIC_AUTH_TOKEN="${ANTHROPIC_AUTH_TOKEN:-proxy}"
-unset ANTHROPIC_API_KEY
+# No token: Claude Code keeps the claude.ai login, so connectors stay on. The
+# proxy uses its own upstream credentials and ignores the login token.
+unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
 export ANTHROPIC_MODEL="${ANTHROPIC_MODEL:-gpt-6.3-astra}"
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="${ANTHROPIC_DEFAULT_HAIKU_MODEL:-gpt-6-luna}"
 

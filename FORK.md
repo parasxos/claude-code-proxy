@@ -45,8 +45,12 @@ ln -sfn "$PWD/target/release/claude-code-proxy" ~/.local/bin/claude-code-proxy
 ln -sfn "$PWD/contrib/claude-proxy" ~/.local/bin/claude-proxy
 ```
 
-Claude Code does not know these models' context windows and assumes 1M
-tokens. For Qwen 3.8 27B or Gemma (131k), start with
+Claude Code does not know these models and would assume a 1M-token context.
+Each picker row sets `behavesAs: claude-sonnet-4-6`, which gives a 200k window
+and silences the warning. The launcher sets no token, so Claude Code keeps the
+claude.ai login and its connectors; the token only reaches the local proxy,
+which uses its own upstream credentials. For Qwen 3.8 27B or Gemma (131k),
+start with
 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=110000 claude-proxy`. gpt-oss-20b (32k) and
 hf-qwen3-32b-awq (16k) are too small for Claude Code's prompt and are left out
 of the picker.
