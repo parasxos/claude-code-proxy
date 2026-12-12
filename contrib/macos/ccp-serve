@@ -1,0 +1,13 @@
+#!/bin/bash
+# Run claude-code-proxy in the background under launchd (com.paris.claude-code-proxy).
+# launchd starts with an empty environment, so load the gateway key here.
+set -euo pipefail
+
+secrets="$HOME/.secrets/cern_secrets.sh"
+if [ -r "$secrets" ]; then
+    # shellcheck disable=SC1090
+    AIGW_KEY="$(set +u; . "$secrets" >/dev/null 2>&1; printf '%s' "${AIGW_KEY:-}")"
+    export AIGW_KEY
+fi
+
+exec "$HOME/.local/bin/claude-code-proxy" serve --no-monitor

@@ -102,6 +102,23 @@ Each folder is opened in the sandbox and passed to Claude Code as
 `--add-dir`. It refuses to start in, or open, `$HOME` or `/`. SSH keys are closed, so `git push`
 from inside a session fails; push from a normal shell.
 
+## Background service and menu bar
+
+`contrib/macos/install.sh` sets up two launchd agents:
+
+- `com.paris.claude-code-proxy` runs `contrib/macos/ccp-serve`: `claude-code-proxy
+  serve` at login, restarted if it stops, with `AIGW_KEY` read from
+  `~/.secrets/cern_secrets.sh` (launchd has no shell environment). Log:
+  `~/Library/Logs/claude-code-proxy.log`.
+- `com.paris.claude-code-proxy-menubar` runs ProxyBar (`contrib/macos/ProxyBar.swift`,
+  built by the installer into `~/.local/bin/proxybar`): "● CCP" in the menu bar,
+  filled while the proxy answers on :18765, hollow when it does not. Its menu
+  opens the live dashboard (`claude-code-proxy monitor`) in iTerm, restarts or
+  stops the service, and opens the log.
+
+After a rebuild of the proxy, restart it from the menu (or
+`launchctl kickstart -k gui/$(id -u)/com.paris.claude-code-proxy`).
+
 ## Keeping up with upstream
 
 ```sh
