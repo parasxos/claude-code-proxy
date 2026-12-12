@@ -90,7 +90,7 @@ EOF
   closed: everything else under $HOME (no reads, listings or writes)
   open: paths outside $HOME (/opt/homebrew, /tmp, ...) and the network
 
-Models: CERN GLM 5.3 Flash (default), Qwen 3.8 Flash, Qwen 3.8 27B, Gemma 4 12B
+Models: CERN GLM 5.3 Flash (default, max effort), Qwen 3.8 Flash, Qwen 3.8 27B, Gemma 4 12B
 through claude-code-proxy at ${CCP_URL:-http://127.0.0.1:18765}. Off-site the
 gateway is reached through the CERN SOCKS tunnel (socks status).
 No personal CLAUDE.md, memory, MCP servers, hooks or claude.ai connectors.
@@ -126,4 +126,4 @@ exec sandbox-exec \
     -D WORKDIR="$workdir" \
     -D CONFIG="$config" \
     -D CLAUDE_BIN="$claude_bin" \
-    "$claude_bin" ${claude_args[@]+"${claude_args[@]}"}
+    "$claude_bin" --effort max ${claude_args[@]+"${claude_args[@]}"}

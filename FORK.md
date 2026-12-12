@@ -44,7 +44,7 @@ dotfiles (`scripts/aliases.sh`):
 |---|---|---|---|
 | `claude` | Claude Code itself | Anthropic | `~/.claude`, everything |
 | `claude --astra` | `contrib/claude-astra` | Astra 6.3 (max effort), 6.2 | `~/.claude`, everything |
-| `claude --cern` | `contrib/claude-cern` | CERN gateway only | sandboxed, see below; `-h` lists the sandbox |
+| `claude --cern` | `contrib/claude-cern` | CERN gateway only, GLM 5.3 Flash at max effort by default | sandboxed, see below; `-h` lists the sandbox |
 
 All three run with bypass permissions. `--astra` and `--cern` need
 `claude-code-proxy serve` running. Local install, so a rebuild updates them in
