@@ -111,10 +111,16 @@ from inside a session fails; push from a normal shell.
   `~/.secrets/cern_secrets.sh` (launchd has no shell environment). Log:
   `~/Library/Logs/claude-code-proxy.log`.
 - `com.paris.claude-code-proxy-menubar` runs ProxyBar (`contrib/macos/ProxyBar.swift`,
-  built by the installer into `~/.local/bin/proxybar`): "● CCP" in the menu bar,
-  filled while the proxy answers on :18765, hollow when it does not. Its menu
-  opens the live dashboard (`claude-code-proxy monitor`) in iTerm, restarts or
-  stops the service, and opens the log.
+  built by the installer into `~/.local/bin/proxybar`), kept alive by launchd:
+  "CCP" in the menu bar with a green dot while the proxy answers on :18765, a
+  red ring when it does not, and a spinning green dot plus the in-flight count
+  ("CCP 2") while requests run or for 1.5 s after one finishes (from
+  `/monitor`, polled every second). Its menu shows uptime, opens the live
+  dashboard (`claude-code-proxy monitor`) in iTerm, restarts or stops the
+  service, and opens the log.
+
+Both start at login. Re-running `install.sh` rebuilds ProxyBar and restarts
+it, but leaves the proxy running unless its launchd plist changed.
 
 After a rebuild of the proxy, restart it from the menu (or
 `launchctl kickstart -k gui/$(id -u)/com.paris.claude-code-proxy`).

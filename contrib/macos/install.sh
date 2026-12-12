@@ -1,7 +1,7 @@
 #!/bin/bash
 # Install claude-code-proxy as a background service plus its menu bar status.
 #   com.paris.claude-code-proxy           runs contrib/macos/ccp-serve, at login, kept alive
-#   com.paris.claude-code-proxy-menubar   runs ProxyBar (built here from ProxyBar.swift)
+#   com.paris.claude-code-proxy-menubar   runs ProxyBar (built here from ProxyBar.swift), kept alive
 # Re-run after changing ProxyBar.swift. Logs: ~/Library/Logs/claude-code-proxy*.log
 set -euo pipefail
 
@@ -51,13 +51,29 @@ write_agent() { # write_agent LABEL PROGRAM LOG KEEPALIVE
 EOF
 }
 
-write_agent com.paris.claude-code-proxy "$here/ccp-serve" claude-code-proxy true
-write_agent com.paris.claude-code-proxy-menubar "$bin/proxybar" claude-code-proxy-menubar false
+loaded() { launchctl print "$domain/$1" >/dev/null 2>&1; }
 
-for label in com.paris.claude-code-proxy com.paris.claude-code-proxy-menubar; do
-    launchctl bootout "$domain/$label" 2>/dev/null || true
-    launchctl bootstrap "$domain" "$agents/$label.plist"
-done
+# (Re)load LABEL. With "if-changed", a loaded agent whose plist is unchanged is
+# left running, so reinstalling does not cut requests in flight.
+load_agent() { # load_agent LABEL [if-changed]
+    local plist="$agents/$1.plist" previous="$agents/.$1.plist.prev"
+    if [ "${2:-}" = if-changed ] && loaded "$1" && cmp -s "$plist" "$previous"; then
+        return
+    fi
+    if loaded "$1"; then
+        launchctl bootout "$domain/$1" 2>/dev/null || true
+        # bootout returns before the job is gone; bootstrap fails until it is.
+        for _ in $(seq 50); do loaded "$1" || break; sleep 0.1; done
+    fi
+    launchctl bootstrap "$domain" "$plist"
+    cp "$plist" "$previous"
+}
+
+write_agent com.paris.claude-code-proxy "$here/ccp-serve" claude-code-proxy true
+write_agent com.paris.claude-code-proxy-menubar "$bin/proxybar" claude-code-proxy-menubar true
+
+load_agent com.paris.claude-code-proxy if-changed
+load_agent com.paris.claude-code-proxy-menubar
 
 echo "Installed. The proxy restarts on its own; the menu bar shows CCP."
 echo "If another claude-code-proxy holds port 18765 (a terminal tab), quit it:"
