@@ -115,7 +115,10 @@ from inside a session fails; push from a normal shell.
   "CCP" in the menu bar with a green dot while the proxy answers on :18765, a
   red ring when it does not, and a spinning green dot plus the in-flight count
   ("CCP 2") while requests run or for 1.5 s after one finishes (from
-  `/monitor`, polled every second). Its menu shows uptime, opens the live
+  `/monitor`, polled every second). Its menu starts Claude, Claude Astra,
+  Claude CERN and Claude agents in new iTerm windows (the first three in a
+  remembered folder, CERN in folders picked each time: the first is where it
+  starts, the rest are added with `--add-dir`), shows uptime, opens the live
   dashboard (`claude-code-proxy monitor`) in iTerm, restarts or stops the
   service, and opens the log.
 
