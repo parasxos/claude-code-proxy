@@ -75,6 +75,7 @@ Code on CERN models only, contained to the folder it is started in:
   personal `CLAUDE.md`, memory, MCP servers, hooks or plugins of `~/.claude`.
   Its `settings.json` is copied from `contrib/cern-settings.json` on every start.
 - **Token instead of the claude.ai login**, so claude.ai connectors stay off.
+- **Bypass permissions by default**, as in `~/.claude`: the sandbox is the boundary.
 - `/model` lists CERN models only (`replaceBuiltInOptions`); background tasks
   use `aigw/gpt-oss-20b`, so no request leaves for OpenAI or Anthropic.
 

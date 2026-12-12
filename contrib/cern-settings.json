@@ -1,5 +1,9 @@
 {
   "model": "aigw/glm-5.3-flash-int4",
+  "permissions": {
+    "defaultMode": "bypassPermissions"
+  },
+  "skipDangerousModePermissionPrompt": true,
   "modelPicker": {
     "replaceBuiltInOptions": true,
     "options": [
