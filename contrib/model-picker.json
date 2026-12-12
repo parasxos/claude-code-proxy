@@ -1,0 +1,36 @@
+{
+  "modelPicker": {
+    "options": [
+      {
+        "model": "gpt-6.3-astra",
+        "label": "Astra 6.3",
+        "description": "Codex · OpenAI's newest Astra"
+      },
+      {
+        "model": "gpt-6.2-astra",
+        "label": "Astra 6.2",
+        "description": "Codex · previous Astra"
+      },
+      {
+        "model": "aigw/glm-5.3-flash-int4",
+        "label": "CERN GLM 5.3 Flash",
+        "description": "CERN AI Gateway · 321B MoE, 1M context · CERN network only"
+      },
+      {
+        "model": "aigw/qwen3.8-flash-next-int4",
+        "label": "CERN Qwen 3.8 Flash",
+        "description": "CERN AI Gateway · 180B MoE, 262k context · CERN network only"
+      },
+      {
+        "model": "aigw/qwen3.8-27b-fp16",
+        "label": "CERN Qwen 3.8 27B",
+        "description": "CERN AI Gateway · dense, 131k context · CERN network only"
+      },
+      {
+        "model": "aigw/gemma-4-12b-it-qat-w4a16-ct",
+        "label": "CERN Gemma 4 12B",
+        "description": "CERN AI Gateway · small, 131k context · CERN network only"
+      }
+    ]
+  }
+}

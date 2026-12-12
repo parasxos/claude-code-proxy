@@ -30,6 +30,27 @@ Models (bare or `aigw/` prefixed): `glm-5.3-flash-int4`,
 `qwen3.8-flash-next-int4`, `qwen3.8-27b-fp16`, `gemma-4-12b-it-qat-w4a16-ct`,
 `gpt-oss-20b`, `hf-qwen3-32b-awq`. The code lives in `src/providers/aigw/`.
 
+## Launcher and /model picker
+
+`contrib/claude-proxy` starts Claude Code through the proxy (default
+`http://127.0.0.1:18765`, model `gpt-6.3-astra`, background model
+`gpt-6-luna`) with `contrib/model-picker.json`, which adds Astra and the
+CERN models to `/model`. In the picker, `s` switches for the session only and
+Enter saves the pick as the default.
+
+Local install, so a rebuild updates both in place:
+
+```sh
+ln -sfn "$PWD/target/release/claude-code-proxy" ~/.local/bin/claude-code-proxy
+ln -sfn "$PWD/contrib/claude-proxy" ~/.local/bin/claude-proxy
+```
+
+Claude Code does not know these models' context windows and assumes 1M
+tokens. For Qwen 3.8 27B or Gemma (131k), start with
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW=110000 claude-proxy`. gpt-oss-20b (32k) and
+hf-qwen3-32b-awq (16k) are too small for Claude Code's prompt and are left out
+of the picker.
+
 ## Keeping up with upstream
 
 ```sh

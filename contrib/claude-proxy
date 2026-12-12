@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Start Claude Code through claude-code-proxy with this fork's /model picker.
+# Any argument is passed to claude. Override the defaults with the variables below.
+set -euo pipefail
+
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+
+export ANTHROPIC_BASE_URL="${CCP_URL:-http://127.0.0.1:18765}"
+export ANTHROPIC_AUTH_TOKEN="${ANTHROPIC_AUTH_TOKEN:-proxy}"
+unset ANTHROPIC_API_KEY
+export ANTHROPIC_MODEL="${ANTHROPIC_MODEL:-gpt-6.3-astra}"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="${ANTHROPIC_DEFAULT_HAIKU_MODEL:-gpt-6-luna}"
+
+exec claude --settings "$here/model-picker.json" "$@"
