@@ -60,6 +60,27 @@ start with
 hf-qwen3-32b-awq (16k) are too small for Claude Code's prompt and are left out
 of the picker.
 
+## Contained sessions on CERN models: `claude-cern`
+
+`contrib/claude-cern` (linked as `~/.local/bin/claude-cern`) starts Claude
+Code on CERN models only, contained to the folder it is started in:
+
+- **macOS sandbox** (`contrib/cern-sandbox.sb`, via `sandbox-exec`) around the
+  whole Claude Code process, so every tool, hook and subprocess: the home
+  folder is closed (no reads, no listings, no writes) except the current
+  folder, `~/.claude-cern`, the Claude Code binary and `~/.gitconfig`. Paths
+  outside home (`/opt/homebrew`, `/tmp`) and the network stay open. File
+  metadata (existence, size) stays readable so paths resolve.
+- **Separate config** `~/.claude-cern` (`CLAUDE_CONFIG_DIR`): none of the
+  personal `CLAUDE.md`, memory, MCP servers, hooks or plugins of `~/.claude`.
+  Its `settings.json` is copied from `contrib/cern-settings.json` on every start.
+- **Token instead of the claude.ai login**, so claude.ai connectors stay off.
+- `/model` lists CERN models only (`replaceBuiltInOptions`); background tasks
+  use `aigw/gpt-oss-20b`, so no request leaves for OpenAI or Anthropic.
+
+It refuses to start in `$HOME` or `/`. SSH keys are closed, so `git push`
+from inside a session fails; push from a normal shell.
+
 ## Keeping up with upstream
 
 ```sh

@@ -1,0 +1,32 @@
+{
+  "model": "aigw/glm-5.3-flash-int4",
+  "modelPicker": {
+    "replaceBuiltInOptions": true,
+    "options": [
+      {
+        "model": "aigw/glm-5.3-flash-int4",
+        "label": "CERN GLM 5.3 Flash",
+        "description": "321B MoE, 1M context",
+        "behavesAs": "claude-sonnet-4-6"
+      },
+      {
+        "model": "aigw/qwen3.8-flash-next-int4",
+        "label": "CERN Qwen 3.8 Flash",
+        "description": "180B MoE, 262k context",
+        "behavesAs": "claude-sonnet-4-6"
+      },
+      {
+        "model": "aigw/qwen3.8-27b-fp16",
+        "label": "CERN Qwen 3.8 27B",
+        "description": "dense, 131k context, start with CLAUDE_CODE_AUTO_COMPACT_WINDOW=110000",
+        "behavesAs": "claude-sonnet-4-6"
+      },
+      {
+        "model": "aigw/gemma-4-12b-it-qat-w4a16-ct",
+        "label": "CERN Gemma 4 12B",
+        "description": "small, 131k context, start with CLAUDE_CODE_AUTO_COMPACT_WINDOW=110000",
+        "behavesAs": "claude-sonnet-4-6"
+      }
+    ]
+  }
+}

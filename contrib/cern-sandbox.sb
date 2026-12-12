@@ -1,0 +1,27 @@
+;; macOS sandbox for Claude Code on CERN AI Gateway models (used by claude-cern).
+;; Everything under HOME is closed except the working folder, the separate
+;; Claude config folder and the Claude Code binary. Network stays open.
+;; Rules use the same operation names so that the later, specific allows win
+;; over the broad deny of HOME.
+(version 1)
+(allow default)
+
+;; Close the home folder, contents and listings alike.
+(deny file-read* file-write* (subpath (param "HOME")))
+
+;; Stat calls (existence, size, dates) stay allowed so paths resolve; they show
+;; names the model already asks about, never contents.
+(allow file-read-metadata)
+
+;; The folder the session works in.
+(allow file-read* file-write* (subpath (param "WORKDIR")))
+
+;; The session's own Claude Code config (no personal memory, MCP or hooks).
+(allow file-read* file-write* (subpath (param "CONFIG")))
+
+;; The Claude Code binary and its installed versions, read only.
+(allow file-read* (literal (param "CLAUDE_BIN")))
+(allow file-read* (subpath (string-append (param "HOME") "/.local/share/claude")))
+
+;; Git identity, read only, so commits carry the right author.
+(allow file-read* (literal (string-append (param "HOME") "/.gitconfig")))
