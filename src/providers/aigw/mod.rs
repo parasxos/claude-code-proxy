@@ -57,6 +57,51 @@ pub fn api_key() -> Option<String> {
         .find_map(|name| std::env::var(name).ok().filter(|value| !value.is_empty()))
 }
 
+/// The CERN SOCKS tunnel (`ssh -D 8080` to lxplus), used off-site.
+pub const DEFAULT_SOCKS: &str = "127.0.0.1:8080";
+
+/// How requests reach the gateway, from `CCP_AIGW_PROXY`:
+/// unset means the SOCKS tunnel on 127.0.0.1:8080 whenever it is listening and
+/// a direct connection otherwise; `direct` never uses a proxy; any other value
+/// is a proxy URL used for every request (e.g. `socks5h://127.0.0.1:1080`).
+pub fn proxy() -> anyhow::Result<Option<reqwest::Proxy>> {
+    let setting = std::env::var("CCP_AIGW_PROXY").unwrap_or_default();
+    match setting.trim() {
+        "" => {
+            let addr: std::net::SocketAddr = DEFAULT_SOCKS.parse()?;
+            let url: reqwest::Url = format!("socks5h://{DEFAULT_SOCKS}").parse()?;
+            Ok(Some(reqwest::Proxy::custom(move |_| {
+                tunnel_listening(&addr).then(|| url.clone())
+            })))
+        }
+        "direct" | "none" => Ok(None),
+        url => Ok(Some(reqwest::Proxy::all(url)?)),
+    }
+}
+
+/// A local port either accepts or refuses at once, so this check is cheap.
+fn tunnel_listening(addr: &std::net::SocketAddr) -> bool {
+    std::net::TcpStream::connect_timeout(addr, std::time::Duration::from_millis(200)).is_ok()
+}
+
+/// The current route, named in errors when the gateway cannot be reached.
+pub fn route_description() -> String {
+    match std::env::var("CCP_AIGW_PROXY").unwrap_or_default().trim() {
+        "" => {
+            let up = DEFAULT_SOCKS
+                .parse()
+                .map(|addr| tunnel_listening(&addr))
+                .unwrap_or(false);
+            format!(
+                "auto: SOCKS tunnel {DEFAULT_SOCKS} when listening (now {}), else direct",
+                if up { "up" } else { "down" }
+            )
+        }
+        "direct" | "none" => "direct".to_string(),
+        url => format!("proxy {url}"),
+    }
+}
+
 fn extra_models() -> Vec<String> {
     std::env::var("CCP_AIGW_MODELS")
         .unwrap_or_default()
@@ -112,7 +157,8 @@ impl Default for AigwProvider {
 
 impl AigwProvider {
     pub fn new() -> Self {
-        let client = OpenCodeClient::new(base_url(), api_key())
+        let client = proxy()
+            .and_then(|proxy| OpenCodeClient::with_proxy(base_url(), api_key(), proxy))
             .map(|client| ClientState::Ready(Arc::new(client)))
             .unwrap_or_else(|error| ClientState::Invalid(error.to_string()));
         Self { client }
@@ -301,7 +347,14 @@ fn upstream_error(error: OpenCodeError) -> ProviderError {
         status if status.is_client_error() => (status, ProviderErrorKind::InvalidRequest),
         _ => (StatusCode::BAD_GATEWAY, ProviderErrorKind::Api),
     };
-    let message = error.message.replace("OpenCode Go", "CERN AI Gateway");
+    let mut message = error.message.replace("OpenCode Go", "CERN AI Gateway");
+    if error.status == StatusCode::BAD_GATEWAY && message.ends_with("request failed") {
+        message = format!(
+            "{message} (route: {}). Off-site the gateway needs the CERN SOCKS tunnel \
+             (`socks status`) or the VPN.",
+            route_description()
+        );
+    }
     let mut mapped = ProviderError::new(status, kind, message);
     mapped.retry_after = error.retry_after;
     mapped
@@ -346,6 +399,7 @@ impl CliHandlers for AigwCli {
 
     fn status(&self) -> anyhow::Result<()> {
         println!("Base URL: {}", base_url());
+        println!("Route: {}", route_description());
         match api_key() {
             Some(_) => println!("API key: configured"),
             None => anyhow::bail!("API key: not configured (set CCP_AIGW_API_KEY or AIGW_KEY)"),

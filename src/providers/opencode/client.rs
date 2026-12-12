@@ -60,11 +60,22 @@ impl OpenCodeResponse {
 
 impl OpenCodeClient {
     pub fn new(base_url: String, api_key: Option<String>) -> anyhow::Result<Self> {
+        Self::with_proxy(base_url, api_key, None)
+    }
+
+    pub fn with_proxy(
+        base_url: String,
+        api_key: Option<String>,
+        proxy: Option<reqwest::Proxy>,
+    ) -> anyhow::Result<Self> {
         let base_url = reqwest::Url::parse(base_url.trim_end_matches('/'))?;
-        let client = reqwest::Client::builder()
+        let mut builder = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
-            .connect_timeout(Duration::from_secs(10))
-            .build()?;
+            .connect_timeout(Duration::from_secs(10));
+        if let Some(proxy) = proxy {
+            builder = builder.proxy(proxy);
+        }
+        let client = builder.build()?;
         Ok(Self {
             client: Arc::new(client),
             base_url,

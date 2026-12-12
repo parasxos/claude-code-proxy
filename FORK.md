@@ -15,8 +15,13 @@ rewritten and `max_tokens` is capped at each model's output limit.
 | `CCP_AIGW_API_KEY` or `AIGW_KEY` | API key from <https://aigw.cern.ch/ui> (team, then Models: All Team Models) |
 | `CCP_AIGW_BASE_URL` | Default `https://aigw.cern.ch/v1` |
 | `CCP_AIGW_MODELS` | Comma list of extra gateway model ids, for models added after this build |
+| `CCP_AIGW_PROXY` | Unset: the CERN SOCKS tunnel on `127.0.0.1:8080` whenever it listens, else direct. `direct`: never a proxy. Any URL (e.g. `socks5h://127.0.0.1:1080`): always that proxy |
 
-The gateway is reachable only from the CERN network or VPN.
+The gateway answers only inside CERN. Off-site, requests go through the SOCKS
+tunnel (`ssh -D 8080` to lxplus, kept up by the `ch.cern.socks-proxy` launchd
+daemon in dotfiles, `socks status`), so neither the VPN nor a restart is
+needed when moving between networks. If the gateway cannot be reached, the
+error names the route that was tried.
 
 ```sh
 export ANTHROPIC_BASE_URL=http://127.0.0.1:18765
